@@ -87,6 +87,17 @@ header .btn{min-height:44px;padding:6px 18px;font-size:17px;white-space:nowrap}
 .cal div.e{background:none}
 .cal div.now{box-shadow:0 0 0 3px var(--ink)}
 .cal svg{position:absolute;left:23%;bottom:7%;width:54%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chips button,.tabs button{min-height:46px;padding:8px 18px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:400 18px/1.2 Jua,"Malgun Gothic",sans-serif;cursor:pointer}
+.chips button:hover,.tabs button:hover{background:#c9f3f7}
+.chips button[aria-pressed=true]{background:var(--coral)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+.chips+.demo{margin-top:28px}
+.sum{list-style:none;margin:20px 0 0;padding:0}
+.sum li{display:grid;grid-template-columns:6.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;font-weight:500}
+.sum i{display:block;height:14px;border-radius:99px;background:#fff;overflow:hidden}
+.sum i::before{content:"";display:block;height:100%;width:var(--w);background:var(--track);border-radius:99px}
 .key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:15px}
 .key span{display:flex;align-items:center;gap:6px}.key svg{width:22px}
 
@@ -227,20 +238,22 @@ footer a{padding:8px 0}
 
 <section class="band" id="demo" style="background:var(--sky)"><div class="in">
  <h2>미션을 체크하면 이렇게 달라져요</h2>
- <p class="lead">아래 미션을 직접 눌러 보세요. 캐릭터가 달리고 오늘 날짜에 꽃이 핍니다.</p>
+ <p class="lead">챌린지를 고르고 미션을 눌러 보세요. 챌린지마다 달력이 따로 있고, 전체 챌린지 결과도 한눈에 볼 수 있어요.</p>
+ <div class="chips" id="chips" role="group" aria-label="챌린지 고르기"></div>
  <div class="demo">
   <div>
-   <h3>오늘의 미션</h3>
-   <label class="check" for="m1"><input type="checkbox" id="m1" checked>영어 문장 만들기</label>
-   <label class="check" for="m2"><input type="checkbox" id="m2">소리 내어 말하기</label>
-   <label class="check" for="m3"><input type="checkbox" id="m3">독서 10분</label>
+   <h3 id="mt"></h3>
+   <div id="missions"></div>
    <p id="msg" role="status"></p>
    <div class="lane"><img id="me" src="data:image/webp;base64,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" alt="내 캐릭터"></div>
   </div>
   <div>
    <h3>나의 인증 달력</h3>
+   <div class="tabs" id="tabs" role="group" aria-label="달력 보기 방식"><button type="button" data-v="one">챌린지별 달력</button><button type="button" data-v="all">전체 챌린지 결과</button></div>
+   <p id="ct" style="font-weight:700;margin-bottom:8px"></p>
    <div class="cal" id="cal"></div>
    <div class="key" id="key"></div>
+   <ul class="sum" id="sum" hidden></ul>
   </div>
  </div>
  <p class="note" style="margin-top:26px">이해를 돕기 위한 예시 화면과 예시 기록입니다. 여기서 누른 내용은 저장되지 않아요.</p>
@@ -323,7 +336,7 @@ footer a{padding:8px 0}
  <div>
   <details open><summary>자정이 지나면 오늘 인증을 못 하나요?</summary><p>인증일은 한국 시간 새벽 3시에 바뀝니다. 새벽 3시 전까지는 전날 미션으로 인증할 수 있어요.</p></details>
   <details><summary>신청하면 바로 참여할 수 있나요?</summary><p>신청 후 챌린지 운영자의 승인을 받으면 참여가 시작됩니다. 모집이 마감된 챌린지는 신청할 수 없습니다.</p></details>
-  <details><summary>여러 챌린지에 함께 참여해도 되나요?</summary><p>네. 참여 중인 챌린지의 기록을 하나의 달력에서 모아 볼 수 있습니다.</p></details>
+  <details><summary>여러 챌린지에 함께 참여해도 되나요?</summary><p>네. 챌린지마다 인증 기록을 따로 보고, 참여 중인 모든 챌린지의 결과도 한 달력에서 모아 볼 수 있습니다.</p></details>
   <details><summary>중간에 그만두면 기록이 사라지나요?</summary><p>챌린지에서 나가도 기존 인증 기록은 보관됩니다. 나가기는 선택한 챌린지에만 적용돼요.</p></details>
   <details><summary>다른 참가자에게 무엇이 보이나요?</summary><p>같은 챌린지에 참여한 회원에게 닉네임과 진행 현황이 표시됩니다. 닉네임을 입력하지 않으면 아이디가 표시됩니다.</p></details>
  </div>
@@ -344,22 +357,43 @@ const IMG={apple:'data:image/webp;base64,UklGRiAaAABXRUJQVlA4WAoAAAAQAAAAgwAAgwA
 const $=id=>document.getElementById(id);
 const flower='<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#ff8440">'+[0,72,144,216,288].map(a=>`<ellipse cx="20" cy="10" rx="7.5" ry="9.5" transform="rotate(${a} 20 20)"/>`).join('')+'</g><circle cx="20" cy="20" r="5" fill="#fff"/></svg>';
 const sprout='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 38V20" stroke="#35937a" stroke-width="4" stroke-linecap="round"/><path d="M20 23Q4 24 4 8Q19 7 20 23Z" fill="#4fae8f"/><path d="M20 21Q21 5 36 6Q36 21 20 21Z" fill="#35937a"/></svg>';
-$('key').innerHTML=`<span>${flower}모두 완료</span><span>${sprout}일부 완료</span>`;
 
-// 예시 달력: 2027년 1월, 오늘은 20일로 가정
-const partial=[5,13],missed=[9],today=20,boxes=['m1','m2','m3'].map($);
+// 예시 기록: 2027년 1월, 오늘은 20일로 가정. 챌린지마다 미션과 달력이 따로 있다
+const today=20,challenges=[
+ {name:'영어 말하기',missions:['영어 문장 만들기','소리 내어 말하기','교재 듣기'],partial:[5,13],missed:[9],done:[0]},
+ {name:'독서 10분',missions:['책 10분 읽기','한 줄 기록하기'],partial:[7,16],missed:[3,10],done:[]},
+ {name:'아침 운동',missions:['스트레칭 5분','20분 걷기'],partial:[12],missed:[2,9,17],done:[]},
+ {name:'캘리그라피',missions:['한 글자 따라 쓰기'],partial:[],missed:[6,14],done:[]}];
+let cur=0,view='one';
+// 하루 상태: 2 모두 완료, 1 일부 완료, 0 기록 없음
+const state=(c,d)=>d>today?0:d===today?(c.done.length===c.missions.length?2:c.done.length?1:0):c.missed.includes(d)?0:c.partial.includes(d)?1:2;
+function missions(){
+ const c=challenges[cur];
+ $('mt').textContent=`${c.name} · 오늘의 미션`;
+ $('missions').innerHTML=c.missions.map((m,i)=>`<label class="check" for="m${i}"><input type="checkbox" id="m${i}" data-i="${i}"${c.done.includes(i)?' checked':''}>${m}</label>`).join('');
+}
 function draw(){
- const n=boxes.filter(b=>b.checked).length;
+ const c=challenges[cur],n=c.done.length,t=c.missions.length,all=view==='all';
+ $('chips').innerHTML||($('chips').innerHTML=challenges.map((x,i)=>`<button type="button" data-c="${i}">${x.name}</button>`).join(''));
+ [...$('chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+ [...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ $('ct').textContent=all?`내 챌린지 ${challenges.length}개를 모은 1월`:`${c.name}의 1월`;
+ $('key').innerHTML=`<span>${flower}${all?'모든 챌린지 완료':'미션 모두 완료'}</span><span>${sprout}일부 완료</span>`;
  const lead=new Date(2027,0,1).getDay();
  $('cal').innerHTML=[...'일월화수목금토'].map(d=>`<b>${d}</b>`).join('')+'<div class="e"></div>'.repeat(lead)+
-  Array.from({length:31},(_,i)=>{const d=i+1;
-   const mark=d>today||missed.includes(d)?'':d===today?(n===3?flower:n?sprout:''):partial.includes(d)?sprout:flower;
+  Array.from({length:31},(_,i)=>{const d=i+1,s=all?challenges.map(x=>state(x,d)):[state(c,d)];
+   const mark=s.every(v=>v===2)?flower:s.some(v=>v)?sprout:'';
    return `<div${d===today?' class="now"':''}>${d}${mark}</div>`}).join('');
- $('me').style.left=`calc(10px + (100% - 110px) * ${n/3})`;
- $('msg').textContent=n===3?'오늘 미션을 모두 완료했어요. 꽃이 피었습니다!':n?`미션 ${n}개 완료, ${3-n}개 남았어요.`:'첫 미션을 체크해 보세요.';
+ $('sum').hidden=!all;
+ $('sum').innerHTML=challenges.map(x=>{let k=0;for(let d=1;d<=today;d++)k+=state(x,d)===2;
+  return `<li>${x.name}<i style="--w:${k/today*100}%"></i><span>${today}일 중 ${k}일</span></li>`}).join('');
+ $('me').style.left=`calc(10px + (100% - 110px) * ${n/t})`;
+ $('msg').textContent=n===t?`${c.name} 미션을 모두 완료했어요. 꽃이 피었습니다!`:n?`미션 ${n}개 완료, ${t-n}개 남았어요.`:'첫 미션을 체크해 보세요.';
 }
-boxes.forEach(b=>b.addEventListener('change',draw));
-draw();
+$('missions').addEventListener('change',()=>{challenges[cur].done=[...$('missions').querySelectorAll(':checked')].map(b=>+b.dataset.i);draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.c;missions();draw()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;draw()});
+missions();draw();
 
 // 첫 화면 경주: 함께 출발하고, 매번 다른 순위로 도착한 뒤 처음부터 다시 달린다
 const racers=[...document.querySelectorAll('.racer')],wait=ms=>new Promise(r=>setTimeout(r,ms));
